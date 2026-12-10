@@ -60,6 +60,8 @@ export default function App() {
   const [copiedBug, setCopiedBug] = useState(false);
   const [viewMode, setViewMode] = useState<'human' | 'agent'>('human');
   const [copiedAgent, setCopiedAgent] = useState(false);
+  const [apiOutageSim, setApiOutageSim] = useState(false);
+  const [lastExecutedTc, setLastExecutedTc] = useState<string | null>(null);
 
   // Interactive Boundary Value Analysis (BVA) Sandbox state
   const [bvaCo2, setBvaCo2] = useState<number>(1501);
@@ -316,9 +318,39 @@ export default function App() {
                   ))}
                 </div>
                 <p className="mt-3 text-base text-ink-muted">
-                  Fuente: <span className="font-mono-tabular font-semibold text-ink">{source}</span> (PM2.5 exterior:{' '}
-                  <span className="font-mono-tabular font-semibold text-ink">{ambientPm25} µg/m³</span>)
+                  Fuente:{' '}
+                  <span className="font-mono-tabular font-semibold text-ink">
+                    {apiOutageSim ? 'deterministic-fallback (HTTP 500)' : source}
+                  </span>{' '}
+                  (PM2.5 exterior:{' '}
+                  <span className="font-mono-tabular font-semibold text-ink">
+                    {apiOutageSim ? cityProfile.baselineAmbientPm25 : ambientPm25} µg/m³
+                  </span>
+                  )
                 </p>
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setApiOutageSim((v) => !v)}
+                    className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+                      apiOutageSim
+                        ? 'bg-fail text-gutter'
+                        : 'border border-fail text-fail hover:bg-fail hover:text-gutter'
+                    }`}
+                  >
+                    {apiOutageSim ? 'Restaurar API Open-Meteo' : 'Simular caída HTTP 500 API'}
+                  </button>
+                </div>
+                {apiOutageSim && (
+                  <div
+                    role="alert"
+                    className="mt-3 border-l-4 border-fail bg-gutter px-4 py-3 text-sm font-medium text-ink"
+                  >
+                    <strong className="font-mono-tabular text-fail">ALERTA QA-API (HTTP 500):</strong> Open-Meteo sin
+                    respuesta. Fallback determinista activado ({cityProfile.baselineAmbientPm25} µg/m³) sin interrumpir
+                    la validación.
+                  </div>
+                )}
               </div>
 
               <div>
@@ -628,14 +660,30 @@ export default function App() {
                     onClick={() => {
                       setCity(tc.cityId);
                       setFaultMode(tc.fault);
+                      setLastExecutedTc(tc.id);
                     }}
                     className="shrink-0 rounded-full border border-ink-light px-4 py-1.5 text-base font-medium text-ink-light hover:bg-ink-light hover:text-tile-dark"
                   >
-                    Ejecutar
+                    {lastExecutedTc === tc.id ? 'Ejecutado' : 'Ejecutar'}
                   </button>
                 </div>
               ))}
             </div>
+            {lastExecutedTc && (
+              <div
+                role="status"
+                className="mt-6 border-l-4 border-brand-bright bg-gutter/10 px-4 py-3 text-base text-ink-light"
+              >
+                <strong className="font-mono-tabular text-brand-bright">{lastExecutedTc} EJECUTADO:</strong> Estado{' '}
+                <strong className={`font-mono-tabular ${statusClass(summary.overallStatus)}`}>
+                  {summary.overallStatus}
+                </strong>{' '}
+                ({summary.failed}/{summary.total} fallos en {cityProfile.name}).{' '}
+                <a href="#simulador" className="underline">
+                  Ver detalle arriba ↑
+                </a>
+              </div>
+            )}
           </div>
 
           <div id="historial" className="flex flex-col justify-between bg-tile-light px-8 py-14 sm:px-12">
