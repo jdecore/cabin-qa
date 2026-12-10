@@ -116,5 +116,12 @@ export function TelemetryChart({ readings }: TelemetryChartProps) {
     };
   }, [readings]);
 
-  return <div ref={containerRef} className="h-[340px] w-full" aria-label="Gráfica de telemetría CO2 y PM2.5" />;
+  return (
+    <div
+      ref={containerRef}
+      role="img"
+      className="h-[340px] w-full"
+      aria-label="Gráfica de telemetría CO2 y PM2.5"
+    />
+  );
 }
