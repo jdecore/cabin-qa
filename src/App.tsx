@@ -187,6 +187,13 @@ export default function App() {
               AireQA contrasta cada lectura con estaciones ambientales reales y valida 5 reglas críticas de integridad
               antes de que el error llegue a producción.
             </p>
+            <img
+              src="/hero-aire.webp"
+              alt="Sensor ambiental automotriz con flujo de aire y filtro de cabina"
+              width="960"
+              height="540"
+              className="mx-auto mt-10 w-full max-w-3xl"
+            />
           </div>
         </section>
 
@@ -227,24 +234,29 @@ export default function App() {
               </div>
 
               <div>
-                <label htmlFor="fault-select" className="block text-base font-semibold text-ink">
-                  QA Fault Injector
-                </label>
-                <select
-                  id="fault-select"
-                  value={faultMode}
-                  onChange={(e) => {
-                    setFaultMode(e.target.value as FaultMode);
-                    setSelectedBug(null);
-                  }}
-                  className="mt-3 w-full border border-line-light bg-gutter px-4 py-3 text-base font-medium text-ink focus:border-brand focus:outline-none"
-                >
+                <span id="fault-group-label" className="block text-base font-semibold text-ink">
+                  QA Fault Injector (un clic para inyectar fallo)
+                </span>
+                <div role="group" aria-labelledby="fault-group-label" className="mt-3 flex flex-wrap gap-2.5">
                   {(Object.keys(FAULT_LABELS) as FaultMode[]).map((mode) => (
-                    <option key={mode} value={mode}>
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => {
+                        setFaultMode(mode);
+                        setSelectedBug(null);
+                      }}
+                      aria-pressed={faultMode === mode}
+                      className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                        faultMode === mode
+                          ? 'bg-brand text-gutter'
+                          : 'border border-line-light bg-gutter text-ink hover:border-ink'
+                      }`}
+                    >
                       {FAULT_LABELS[mode].label}
-                    </option>
+                    </button>
                   ))}
-                </select>
+                </div>
                 <p className="mt-3 text-base text-ink-muted">{FAULT_LABELS[faultMode].description}</p>
               </div>
             </div>

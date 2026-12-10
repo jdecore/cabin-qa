@@ -18,7 +18,7 @@ test.describe('CabinQA E2E Suite', () => {
 
   test('injects HVAC stuck fault and detects QA-03 failures', async ({ page }) => {
     await page.goto('/');
-    await page.getByLabel(/QA Fault Injector/i).selectOption('hvac_stuck');
+    await page.getByRole('button', { name: /Fallo de respuesta HVAC/i }).click();
     await expect(page.getByTestId('overall-status')).toHaveText('FAIL');
     await expect(page.getByRole('cell', { name: 'QA-03' }).first()).toBeVisible();
   });
