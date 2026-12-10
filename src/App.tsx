@@ -421,8 +421,8 @@ export default function App() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line-light">
-                  {readings.map((r) => (
-                    <tr key={r.timestamp}>
+                  {[{ ...bvaResult, timestamp: 'AHORA' }, ...readings].map((r) => (
+                    <tr key={r.timestamp} className={r.timestamp === 'AHORA' ? 'bg-gutter font-semibold' : ''}>
                       <td className="font-mono-tabular py-3 pr-4 text-ink">{r.timestamp}</td>
                       <td className="font-mono-tabular py-3 pr-4">{r.co2Ppm ?? 'NULL'}</td>
                       <td className="font-mono-tabular py-3 pr-4">{r.pm25UgM3 ?? 'NULL'}</td>
