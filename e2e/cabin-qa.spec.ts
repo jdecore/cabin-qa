@@ -11,7 +11,7 @@ test.describe('CabinQA E2E Suite', () => {
     );
 
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /Validación de calidad del aire/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Sin sensores validados/i })).toBeVisible();
     await expect(page.getByTestId('overall-status')).toHaveText('PASS');
     await expect(page.getByTestId('failed-count')).toHaveText('0 / 12');
   });
@@ -29,6 +29,6 @@ test.describe('CabinQA E2E Suite', () => {
     await expect(page.getByRole('heading', { name: /Quito/i })).toBeVisible();
 
     await page.getByRole('button', { name: /Guardar auditoría local/i }).click();
-    await expect(page.getByText(/RUN-/)).toBeVisible();
+    await expect(page.getByTestId('audit-row').first()).toBeVisible();
   });
 });

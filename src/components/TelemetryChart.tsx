@@ -27,36 +27,39 @@ export function TelemetryChart({ readings }: TelemetryChartProps) {
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'axis',
-        backgroundColor: '#111113',
-        borderColor: 'rgba(255,255,255,0.16)',
-        textStyle: { color: '#F5F5F7', fontFamily: 'IBM Plex Mono, monospace', fontSize: 12 },
+        backgroundColor: '#121212',
+        borderColor: '#121212',
+        textStyle: { color: '#F7F5F0', fontFamily: 'IBM Plex Mono, monospace', fontSize: 13 },
       },
       legend: {
-        top: 0,
-        right: 0,
-        textStyle: { color: '#A1A1AA', fontFamily: 'IBM Plex Sans, sans-serif', fontSize: 12 },
+        bottom: 0,
+        left: 'center',
+        itemGap: 24,
+        textStyle: { color: '#121212', fontFamily: 'IBM Plex Sans, sans-serif', fontSize: 13 },
       },
-      grid: { left: 48, right: 56, top: 36, bottom: 28 },
+      grid: { left: 64, right: 72, top: 36, bottom: 56 },
       xAxis: {
         type: 'category',
         data: readings.map((r) => r.timestamp),
-        axisLine: { lineStyle: { color: 'rgba(255,255,255,0.16)' } },
-        axisLabel: { color: '#A1A1AA', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11 },
+        axisLine: { lineStyle: { color: '#121212' } },
+        axisLabel: { color: '#454545', fontFamily: 'IBM Plex Mono, monospace', fontSize: 12 },
       },
       yAxis: [
         {
           type: 'value',
           name: 'CO₂ (ppm)',
-          nameTextStyle: { color: '#A1A1AA', fontSize: 11 },
-          splitLine: { lineStyle: { color: 'rgba(255,255,255,0.08)' } },
-          axisLabel: { color: '#A1A1AA', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11 },
+          nameGap: 14,
+          nameTextStyle: { color: '#121212', fontSize: 12, fontWeight: 600 },
+          splitLine: { lineStyle: { color: '#D4D0C7' } },
+          axisLabel: { color: '#454545', fontFamily: 'IBM Plex Mono, monospace', fontSize: 12 },
         },
         {
           type: 'value',
           name: 'PM2.5 (µg/m³)',
-          nameTextStyle: { color: '#A1A1AA', fontSize: 11 },
+          nameGap: 14,
+          nameTextStyle: { color: '#121212', fontSize: 12, fontWeight: 600 },
           splitLine: { show: false },
-          axisLabel: { color: '#A1A1AA', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11 },
+          axisLabel: { color: '#454545', fontFamily: 'IBM Plex Mono, monospace', fontSize: 12 },
         },
       ],
       series: [
@@ -66,14 +69,20 @@ export function TelemetryChart({ readings }: TelemetryChartProps) {
           yAxisIndex: 0,
           data: readings.map((r) => r.co2Ppm),
           smooth: false,
-          symbolSize: 6,
-          lineStyle: { color: '#0071E3', width: 2 },
-          itemStyle: { color: '#0071E3' },
+          symbolSize: 7,
+          lineStyle: { color: '#121212', width: 2.5 },
+          itemStyle: { color: '#121212' },
           markLine: {
             silent: true,
             symbol: 'none',
-            lineStyle: { color: '#EF4444', type: 'dashed', width: 1 },
-            label: { color: '#EF4444', formatter: 'Umbral HVAC 1500 ppm', fontSize: 11 },
+            lineStyle: { color: '#B91C1C', type: 'dashed', width: 1.5 },
+            label: {
+              color: '#B91C1C',
+              position: 'insideEndTop',
+              formatter: 'Límite HVAC: 1500 ppm',
+              fontSize: 12,
+              fontWeight: 600,
+            },
             data: [{ yAxis: 1500 }],
           },
         },
@@ -83,9 +92,9 @@ export function TelemetryChart({ readings }: TelemetryChartProps) {
           yAxisIndex: 1,
           data: readings.map((r) => r.pm25UgM3),
           smooth: false,
-          symbolSize: 6,
-          lineStyle: { color: '#F5F5F7', width: 2 },
-          itemStyle: { color: '#F5F5F7' },
+          symbolSize: 7,
+          lineStyle: { color: '#1D4ED8', width: 2 },
+          itemStyle: { color: '#1D4ED8' },
         },
         {
           name: 'PM2.5 Exterior',
@@ -94,7 +103,7 @@ export function TelemetryChart({ readings }: TelemetryChartProps) {
           data: readings.map((r) => r.ambientPm25),
           smooth: false,
           symbol: 'none',
-          lineStyle: { color: '#71717A', width: 1.5, type: 'dotted' },
+          lineStyle: { color: '#6B7280', width: 1.5, type: 'dotted' },
         },
       ],
     });
@@ -107,5 +116,5 @@ export function TelemetryChart({ readings }: TelemetryChartProps) {
     };
   }, [readings]);
 
-  return <div ref={containerRef} className="h-[320px] w-full" aria-label="Gráfica de telemetría CO2 y PM2.5" />;
+  return <div ref={containerRef} className="h-[340px] w-full" aria-label="Gráfica de telemetría CO2 y PM2.5" />;
 }
