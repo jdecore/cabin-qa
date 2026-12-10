@@ -172,28 +172,32 @@ export default function App() {
           </p>
         </section>
 
-        {/* ACTO 2: EL PROBLEMA Y QUÉ SOLUCIONA */}
-        <section className="bg-gutter px-6 py-20 text-center sm:py-24">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-heavy-native text-4xl text-ink sm:text-5xl">
-              Un sensor roto parece un dato normal.
-            </h2>
-            <p className="mt-6 text-xl leading-relaxed text-ink-muted">
-              Los vehículos conectados miden CO₂, PM2.5 y compuestos volátiles cada segundo. Pero cuando un bus CAN
-              pierde señal, un sensor deriva o la compuerta HVAC queda bloqueada,{' '}
-              <strong className="font-semibold text-ink">
-                el software muestra cifras falsas sin alertar al conductor ni a la flota.
-              </strong>{' '}
-              AireQA contrasta cada lectura con estaciones ambientales reales y valida 5 reglas críticas de integridad
-              antes de que el error llegue a producción.
-            </p>
-            <img
-              src="/hero-aire.webp"
-              alt="Sensor ambiental automotriz con flujo de aire y filtro de cabina"
-              width="960"
-              height="540"
-              className="mx-auto mt-10 w-full max-w-3xl"
-            />
+        {/* ACTO 2: EL PROBLEMA (IZQUIERDA) + IMAGEN DEL PRODUCTO (DERECHA) */}
+        <section className="bg-gutter px-6 py-16 sm:py-20">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-2">
+            <div>
+              <h2 className="font-heavy-native text-4xl text-ink sm:text-5xl">
+                Un sensor roto parece un dato normal.
+              </h2>
+              <p className="mt-6 text-xl leading-relaxed text-ink-muted">
+                Los vehículos conectados miden CO₂, PM2.5 y compuestos volátiles cada segundo. Pero cuando un bus CAN
+                pierde señal, un sensor deriva o la compuerta HVAC queda bloqueada,{' '}
+                <strong className="font-semibold text-ink">
+                  el software muestra cifras falsas sin alertar al conductor ni a la flota.
+                </strong>{' '}
+                AireQA contrasta cada lectura con estaciones ambientales reales y valida 5 reglas críticas de
+                integridad antes de que el error llegue a producción.
+              </p>
+            </div>
+            <div>
+              <img
+                src="/hero-aire.webp"
+                alt="Sensor ambiental automotriz con flujo de aire y filtro de cabina"
+                width="960"
+                height="540"
+                className="w-full"
+              />
+            </div>
           </div>
         </section>
 
@@ -314,17 +318,15 @@ export default function App() {
           </div>
         </section>
 
-        {/* SANDBOX DE VALORES LÍMITE (BVA) */}
-        <section id="bva" className="bg-tile-light px-8 py-14 sm:px-12">
-          <div className="mx-auto max-w-6xl">
-            <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Sandbox de Valores Límite (BVA)
-            </h2>
-            <p className="mt-2 text-lg text-ink-muted">
-              Escribe valores exactos en los bordes (ej. CO₂ 1500 vs 1501, PM2.5 -1 vs 0) y comprueba la regla QA al
-              instante.
+        {/* SANDBOX BVA (IZQUIERDA) CONECTADO A LA GRÁFICA EN VIVO (DERECHA) */}
+        <section id="bva" className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+          <div className="bg-tile-light px-8 py-12 lg:col-span-5 sm:px-10">
+            <h2 className="text-3xl font-bold tracking-tight text-ink">Prueba Valores Límite</h2>
+            <p className="mt-2 text-base text-ink-muted">
+              Cambia cualquier número y mira cómo se mueve el punto <strong className="text-ink">AHORA</strong> en la
+              gráfica derecha.
             </p>
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="bva-co2" className="block text-base font-semibold text-ink">
                   CO₂ (ppm)
@@ -334,7 +336,7 @@ export default function App() {
                   type="number"
                   value={bvaCo2}
                   onChange={(e) => setBvaCo2(Number(e.target.value))}
-                  className="font-mono-tabular mt-2 w-full border border-line-light bg-gutter px-4 py-2.5 text-base text-ink"
+                  className="font-mono-tabular mt-1.5 w-full border border-line-light bg-gutter px-3 py-2 text-base text-ink"
                 />
               </div>
               <div>
@@ -347,7 +349,7 @@ export default function App() {
                   step="0.5"
                   value={bvaPm25}
                   onChange={(e) => setBvaPm25(Number(e.target.value))}
-                  className="font-mono-tabular mt-2 w-full border border-line-light bg-gutter px-4 py-2.5 text-base text-ink"
+                  className="font-mono-tabular mt-1.5 w-full border border-line-light bg-gutter px-3 py-2 text-base text-ink"
                 />
               </div>
               <div>
@@ -359,44 +361,39 @@ export default function App() {
                   type="number"
                   value={bvaHumidity}
                   onChange={(e) => setBvaHumidity(Number(e.target.value))}
-                  className="font-mono-tabular mt-2 w-full border border-line-light bg-gutter px-4 py-2.5 text-base text-ink"
+                  className="font-mono-tabular mt-1.5 w-full border border-line-light bg-gutter px-3 py-2 text-base text-ink"
                 />
               </div>
               <div className="flex flex-col justify-end">
-                <label className="flex cursor-pointer items-center gap-3 border border-line-light bg-gutter px-4 py-2.5 text-base font-medium text-ink">
+                <label className="flex cursor-pointer items-center gap-2 border border-line-light bg-gutter px-3 py-2 text-base font-medium text-ink">
                   <input
                     type="checkbox"
                     checked={bvaRecirc}
                     onChange={(e) => setBvaRecirc(e.target.checked)}
                     className="h-4 w-4"
                   />
-                  HVAC en RECIRC
+                  RECIRC
                 </label>
               </div>
             </div>
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line-light pt-6">
-              <div className="text-lg text-ink">
-                Resultado:{' '}
-                <strong className={`font-mono-tabular ${statusClass(bvaResult.status)}`}>
-                  {bvaResult.status} ({bvaResult.ruleId})
-                </strong>{' '}
-                — {bvaResult.diagnostic}
+            <div className="mt-6 border-t border-line-light pt-5 text-base text-ink">
+              <div className={`font-mono-tabular text-2xl font-bold ${statusClass(bvaResult.status)}`}>
+                {bvaResult.status} ({bvaResult.ruleId})
               </div>
+              <p className="mt-1 text-ink-muted">{bvaResult.diagnostic}</p>
             </div>
           </div>
-        </section>
 
-        {/* GRÁFICA */}
-        <section id="telemetria" className="bg-tile-light px-8 py-14 sm:px-12">
-          <div className="mx-auto max-w-6xl">
-            <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Telemetría de cabina ({cityProfile.name})
+          <div id="telemetria" className="bg-tile-light px-8 py-12 lg:col-span-7 sm:px-10">
+            <h2 className="text-3xl font-bold tracking-tight text-ink">
+              Telemetría en vivo ({cityProfile.name})
             </h2>
-            <p className="mt-2 text-lg text-ink-muted">
-              Si la línea negra de CO₂ supera el límite rojo de 1500 ppm con recirculación cerrada, se marca FAIL.
+            <p className="mt-2 text-base text-ink-muted">
+              El punto final <strong className="text-ink">AHORA</strong> refleja tus valores del sandbox en tiempo
+              real.
             </p>
-            <div className="mt-8">
-              <TelemetryChart readings={readings} />
+            <div className="mt-6">
+              <TelemetryChart readings={[...readings, { ...bvaResult, timestamp: 'AHORA' }]} />
             </div>
           </div>
         </section>
