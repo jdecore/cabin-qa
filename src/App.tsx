@@ -40,7 +40,7 @@ function formatBugMarkdown(r: TelemetryReading, cityName: string, faultLabel: st
     `- **Pasos para reproducir:**`,
     `  1. Seleccionar ciudad ${cityName}.`,
     `  2. Activar escenario "${faultLabel}" en el QA Fault Injector.`,
-    `  3. Inspeccionar la trama de las ${r.timestamp}.`,
+    `  3. ${r.timestamp === 'AHORA' ? 'Inspeccionar la trama en vivo (AHORA) del Sandbox BVA.' : `Inspeccionar la trama de las ${r.timestamp}.`}`,
     `- **Esperado:** Lectura dentro de límites físicos e ISO 12219-1 con respuesta HVAC consistente.`,
     `- **Actual:** Regla \`${r.ruleId}\` disparó \`${r.status}\` (${r.diagnostic}).`,
     `- **Payload JSON:**`,
@@ -345,10 +345,12 @@ export default function App() {
                   <strong className="font-mono-tabular text-ink">
                     Cabina {bvaPm25} µg/m³ vs. Exterior {apiOutageSim ? cityProfile.baselineAmbientPm25 : ambientPm25}{' '}
                     µg/m³ (
-                    {(
-                      bvaPm25 / Math.max(apiOutageSim ? cityProfile.baselineAmbientPm25 : ambientPm25, 0.1)
-                    ).toFixed(1)}
-                    ×)
+                    {bvaPm25 < 0
+                      ? 'N/A · valor inválido'
+                      : `${(
+                          bvaPm25 / Math.max(apiOutageSim ? cityProfile.baselineAmbientPm25 : ambientPm25, 0.1)
+                        ).toFixed(1)}×`}
+                    )
                   </strong>
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2.5">
@@ -396,6 +398,7 @@ export default function App() {
                       onClick={() => {
                         setFaultMode(mode);
                         setSelectedBug(null);
+                        setLastExecutedTc(null);
                       }}
                       aria-pressed={faultMode === mode}
                       className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
@@ -588,7 +591,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setSelectedBug(r)}
-                            className="shrink-0 rounded-full border border-fail px-3 py-1 text-sm font-semibold text-fail hover:bg-fail hover:text-gutter"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-fail px-3 py-1 text-sm font-semibold text-fail hover:bg-fail hover:text-gutter"
                           >
                             Reportar Bug
                           </button>
