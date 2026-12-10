@@ -7,10 +7,12 @@ import {
   fetchAmbientPm25,
   generateTelemetrySeries,
   summarizeQA,
+  validateReading,
   type CityId,
   type FaultMode,
   type QAStatus,
   type SavedAuditRun,
+  type TelemetryReading,
 } from './lib/telemetry';
 
 const STORAGE_KEY = 'cabinqa.auditRuns.v1';
@@ -30,12 +32,38 @@ function statusClass(status: QAStatus): string {
   return 'text-fail';
 }
 
+function formatBugMarkdown(r: TelemetryReading, cityName: string, faultLabel: string): string {
+  return [
+    `### [BUG-AIRE-${r.ruleId}] ${r.diagnostic}`,
+    `- **Severidad:** Alta | **Prioridad:** Alta`,
+    `- **Entorno:** AireQA · ${cityName} · Escenario: ${faultLabel}`,
+    `- **Pasos para reproducir:**`,
+    `  1. Seleccionar ciudad ${cityName}.`,
+    `  2. Activar escenario "${faultLabel}" en el QA Fault Injector.`,
+    `  3. Inspeccionar la trama de las ${r.timestamp}.`,
+    `- **Esperado:** Lectura dentro de límites físicos e ISO 12219-1 con respuesta HVAC consistente.`,
+    `- **Actual:** Regla \`${r.ruleId}\` disparó \`${r.status}\` (${r.diagnostic}).`,
+    `- **Payload JSON:**`,
+    '```json',
+    JSON.stringify(r, null, 2),
+    '```',
+  ].join('\n');
+}
+
 export default function App() {
   const [city, setCity] = useState<CityId>('bogota');
   const [faultMode, setFaultMode] = useState<FaultMode>('none');
   const [ambientPm25, setAmbientPm25] = useState<number>(CITIES.bogota.baselineAmbientPm25);
   const [source, setSource] = useState<'open-meteo' | 'deterministic-fallback'>('deterministic-fallback');
   const [savedRuns, setSavedRuns] = useState<SavedAuditRun[]>(() => loadSavedRuns());
+  const [selectedBug, setSelectedBug] = useState<TelemetryReading | null>(null);
+  const [copiedBug, setCopiedBug] = useState(false);
+
+  // Interactive Boundary Value Analysis (BVA) Sandbox state
+  const [bvaCo2, setBvaCo2] = useState<number>(1501);
+  const [bvaPm25, setBvaPm25] = useState<number>(18);
+  const [bvaHumidity, setBvaHumidity] = useState<number>(58);
+  const [bvaRecirc, setBvaRecirc] = useState<boolean>(true);
 
   useEffect(() => {
     let active = true;
@@ -56,6 +84,21 @@ export default function App() {
 
   const summary = useMemo(() => summarizeQA(readings), [readings]);
   const cityProfile = CITIES[city];
+
+  const bvaResult = useMemo(
+    () =>
+      validateReading({
+        timestamp: 'BVA',
+        minute: 0,
+        co2Ppm: bvaCo2,
+        pm25UgM3: bvaPm25,
+        vocIndex: 130,
+        humidityPct: bvaHumidity,
+        ambientPm25,
+        hvacRecirculation: bvaRecirc,
+      }),
+    [bvaCo2, bvaPm25, bvaHumidity, bvaRecirc, ambientPm25]
+  );
 
   function handleSaveAudit() {
     const run: SavedAuditRun = {
@@ -84,6 +127,15 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
+  function handleCopyBug() {
+    if (!selectedBug) return;
+    navigator.clipboard.writeText(
+      formatBugMarkdown(selectedBug, cityProfile.name, FAULT_LABELS[faultMode].label)
+    );
+    setCopiedBug(true);
+    setTimeout(() => setCopiedBug(false), 2000);
+  }
+
   return (
     <div className="min-h-screen bg-gutter text-ink">
       <header className="sticky top-0 z-10 bg-gutter/95 backdrop-blur-sm">
@@ -96,8 +148,8 @@ export default function App() {
             <a href="#simulador" className="hover:text-ink">
               Simulador
             </a>
-            <a href="#telemetria" className="hover:text-ink">
-              Telemetría
+            <a href="#bva" className="hover:text-ink">
+              Valores Límite
             </a>
             <a href="#casos-qa" className="hover:text-ink">
               Casos QA
@@ -120,7 +172,7 @@ export default function App() {
           </p>
         </section>
 
-        {/* ACTO 2: EL PROBLEMA Y QUÉ SOLUCIONA (STORYTELLING CENTRADO) */}
+        {/* ACTO 2: EL PROBLEMA Y QUÉ SOLUCIONA */}
         <section className="bg-gutter px-6 py-20 text-center sm:py-24">
           <div className="mx-auto max-w-3xl">
             <h2 className="font-heavy-native text-4xl text-ink sm:text-5xl">
@@ -138,7 +190,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* 2-COLUMN APPLE PROMO GRID: LIGHT CONTROLS + DARK LIVE QA STATUS */}
+        {/* ACTO 3: SIMULADOR + VEREDICTO QA EN VIVO */}
         <section id="simulador" className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="bg-tile-light px-8 py-14 sm:px-12">
             <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Configura la prueba.</h2>
@@ -181,7 +233,10 @@ export default function App() {
                 <select
                   id="fault-select"
                   value={faultMode}
-                  onChange={(e) => setFaultMode(e.target.value as FaultMode)}
+                  onChange={(e) => {
+                    setFaultMode(e.target.value as FaultMode);
+                    setSelectedBug(null);
+                  }}
                   className="mt-3 w-full border border-line-light bg-gutter px-4 py-3 text-base font-medium text-ink focus:border-brand focus:outline-none"
                 >
                   {(Object.keys(FAULT_LABELS) as FaultMode[]).map((mode) => (
@@ -247,7 +302,79 @@ export default function App() {
           </div>
         </section>
 
-        {/* FULL-WIDTH CHART PANEL */}
+        {/* SANDBOX DE VALORES LÍMITE (BVA) */}
+        <section id="bva" className="bg-tile-light px-8 py-14 sm:px-12">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              Sandbox de Valores Límite (BVA)
+            </h2>
+            <p className="mt-2 text-lg text-ink-muted">
+              Escribe valores exactos en los bordes (ej. CO₂ 1500 vs 1501, PM2.5 -1 vs 0) y comprueba la regla QA al
+              instante.
+            </p>
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-4">
+              <div>
+                <label htmlFor="bva-co2" className="block text-base font-semibold text-ink">
+                  CO₂ (ppm)
+                </label>
+                <input
+                  id="bva-co2"
+                  type="number"
+                  value={bvaCo2}
+                  onChange={(e) => setBvaCo2(Number(e.target.value))}
+                  className="font-mono-tabular mt-2 w-full border border-line-light bg-gutter px-4 py-2.5 text-base text-ink"
+                />
+              </div>
+              <div>
+                <label htmlFor="bva-pm25" className="block text-base font-semibold text-ink">
+                  PM2.5 (µg/m³)
+                </label>
+                <input
+                  id="bva-pm25"
+                  type="number"
+                  step="0.5"
+                  value={bvaPm25}
+                  onChange={(e) => setBvaPm25(Number(e.target.value))}
+                  className="font-mono-tabular mt-2 w-full border border-line-light bg-gutter px-4 py-2.5 text-base text-ink"
+                />
+              </div>
+              <div>
+                <label htmlFor="bva-hum" className="block text-base font-semibold text-ink">
+                  Humedad (%)
+                </label>
+                <input
+                  id="bva-hum"
+                  type="number"
+                  value={bvaHumidity}
+                  onChange={(e) => setBvaHumidity(Number(e.target.value))}
+                  className="font-mono-tabular mt-2 w-full border border-line-light bg-gutter px-4 py-2.5 text-base text-ink"
+                />
+              </div>
+              <div className="flex flex-col justify-end">
+                <label className="flex cursor-pointer items-center gap-3 border border-line-light bg-gutter px-4 py-2.5 text-base font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    checked={bvaRecirc}
+                    onChange={(e) => setBvaRecirc(e.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  HVAC en RECIRC
+                </label>
+              </div>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line-light pt-6">
+              <div className="text-lg text-ink">
+                Resultado:{' '}
+                <strong className={`font-mono-tabular ${statusClass(bvaResult.status)}`}>
+                  {bvaResult.status} ({bvaResult.ruleId})
+                </strong>{' '}
+                — {bvaResult.diagnostic}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* GRÁFICA */}
         <section id="telemetria" className="bg-tile-light px-8 py-14 sm:px-12">
           <div className="mx-auto max-w-6xl">
             <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
@@ -262,12 +389,13 @@ export default function App() {
           </div>
         </section>
 
-        {/* FULL-WIDTH VALIDATION TABLE PANEL */}
+        {/* MATRIZ + GENERADOR DE BUG REPORTS */}
         <section className="bg-tile-light px-8 py-14 sm:px-12">
           <div className="mx-auto max-w-6xl">
             <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Matriz de validación por trama</h2>
             <p className="mt-2 text-lg text-ink-muted">
-              Cada fila muestra la lectura del sensor, la regla evaluada y el diagnóstico exacto.
+              En cualquier trama marcada como FAIL puedes pulsar “Reportar Bug” para generar el ticket en formato
+              Jira/Markdown.
             </p>
             <div className="mt-8 overflow-x-auto">
               <table className="w-full border-collapse text-left text-base">
@@ -276,11 +404,11 @@ export default function App() {
                     <th className="py-3 pr-4">Hora</th>
                     <th className="py-3 pr-4">CO₂</th>
                     <th className="py-3 pr-4">PM2.5</th>
-                    <th className="py-3 pr-4">Humedad</th>
                     <th className="py-3 pr-4">HVAC</th>
                     <th className="py-3 pr-4">Regla</th>
                     <th className="py-3 pr-4">Estado</th>
-                    <th className="py-3">Diagnóstico</th>
+                    <th className="py-3 pr-4">Diagnóstico</th>
+                    <th className="py-3">Bug</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line-light">
@@ -289,9 +417,6 @@ export default function App() {
                       <td className="font-mono-tabular py-3 pr-4 text-ink">{r.timestamp}</td>
                       <td className="font-mono-tabular py-3 pr-4">{r.co2Ppm ?? 'NULL'}</td>
                       <td className="font-mono-tabular py-3 pr-4">{r.pm25UgM3 ?? 'NULL'}</td>
-                      <td className="font-mono-tabular py-3 pr-4">
-                        {r.humidityPct !== null ? `${r.humidityPct}%` : 'NULL'}
-                      </td>
                       <td className="font-mono-tabular py-3 pr-4 text-ink-muted">
                         {r.hvacRecirculation ? 'RECIRC' : 'EXTERIOR'}
                       </td>
@@ -299,23 +424,63 @@ export default function App() {
                       <td className={`font-mono-tabular py-3 pr-4 font-bold ${statusClass(r.status)}`}>
                         {r.status}
                       </td>
-                      <td className="py-3 text-ink-muted">{r.diagnostic}</td>
+                      <td className="py-3 pr-4 text-ink-muted">{r.diagnostic}</td>
+                      <td className="py-3">
+                        {r.status !== 'PASS' && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedBug(r)}
+                            className="shrink-0 rounded-full border border-fail px-3 py-1 text-sm font-semibold text-fail hover:bg-fail hover:text-gutter"
+                          >
+                            Reportar Bug
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+
+            {selectedBug && (
+              <div className="mt-8 bg-tile-dark p-8 text-ink-light">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <h3 className="text-2xl font-bold text-ink-light">
+                    Bug Report Generado (BUG-AIRE-{selectedBug.ruleId})
+                  </h3>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={handleCopyBug}
+                      className="rounded-full bg-brand px-5 py-2 text-base font-semibold text-gutter hover:bg-brand-hover"
+                    >
+                      {copiedBug ? 'Copiado' : 'Copiar Markdown / Jira'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBug(null)}
+                      className="rounded-full border border-ink-light px-4 py-2 text-base text-ink-light"
+                    >
+                      Cerrar
+                    </button>
+                  </div>
+                </div>
+                <pre className="font-mono-tabular mt-6 overflow-x-auto border-t border-line-dark pt-6 text-sm text-ink-light-muted">
+                  {formatBugMarkdown(selectedBug, cityProfile.name, FAULT_LABELS[faultMode].label)}
+                </pre>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* 2-COLUMN QA SUITE (DARK) + AUDIT HISTORY (LIGHT) */}
+        {/* ACTO 4: CASOS QA (DARK) + HISTORIAL Y EXPORTAR CSV (LIGHT) */}
         <section id="casos-qa" className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="bg-tile-dark px-8 py-14 text-ink-light sm:px-12">
             <h2 className="text-3xl font-bold tracking-tight text-ink-light sm:text-4xl">
-              Casos de QA Manual y Bugs.
+              Casos de QA Manual (TC-01 a TC-05).
             </h2>
             <p className="mt-3 text-lg text-ink-light-muted">
-              Ejecuta un caso de prueba diseñado con técnicas formales y verifica el resultado arriba.
+              Ejecuta un caso formal y comprueba el veredicto en vivo.
             </p>
             <div className="mt-8 divide-y divide-line-dark">
               {[
@@ -347,9 +512,16 @@ export default function App() {
                   fault: 'hvac_stuck' as FaultMode,
                   expected: 'FAIL por regla QA-03',
                 },
+                {
+                  id: 'TC-05',
+                  title: 'Deriva progresiva de sensor (Drift)',
+                  cityId: 'quito' as CityId,
+                  fault: 'sensor_drift' as FaultMode,
+                  expected: 'WARN por regla QA-04',
+                },
               ].map((tc) => (
-                <div key={tc.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                  <div>
+                <div key={tc.id} className="flex items-center justify-between gap-4 py-4">
+                  <div className="min-w-0">
                     <div className="text-base font-semibold text-ink-light">
                       <span className="font-mono-tabular mr-2 text-brand-bright">{tc.id}</span>
                       {tc.title}
@@ -362,7 +534,7 @@ export default function App() {
                       setCity(tc.cityId);
                       setFaultMode(tc.fault);
                     }}
-                    className="rounded-full border border-ink-light px-4 py-1.5 text-base font-medium text-ink-light hover:bg-ink-light hover:text-tile-dark"
+                    className="shrink-0 rounded-full border border-ink-light px-4 py-1.5 text-base font-medium text-ink-light hover:bg-ink-light hover:text-tile-dark"
                   >
                     Ejecutar
                   </button>
@@ -371,38 +543,42 @@ export default function App() {
             </div>
           </div>
 
-          <div id="historial" className="bg-tile-light px-8 py-14 sm:px-12">
-            <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Historial de auditorías.</h2>
-            <p className="mt-3 text-lg text-ink-muted">
-              Guardado localmente en el navegador (localStorage) para trazabilidad sin backend.
-            </p>
-            {savedRuns.length === 0 ? (
-              <p className="mt-8 text-lg text-ink-muted">
-                Aún no hay auditorías guardadas. Pulsa “Guardar auditoría local” en el panel negro.
+          <div id="historial" className="flex flex-col justify-between bg-tile-light px-8 py-14 sm:px-12">
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Historial de auditorías.</h2>
+              <p className="mt-3 text-lg text-ink-muted">
+                Guardado localmente en el navegador (localStorage) para trazabilidad sin backend.
               </p>
-            ) : (
-              <div className="mt-8 divide-y divide-line-light">
-                {savedRuns.map((run) => (
-                  <div
-                    key={run.id}
-                    data-testid="audit-row"
-                    className="flex flex-wrap items-center justify-between gap-4 py-4"
-                  >
-                    <div>
-                      <div className="font-mono-tabular text-base font-semibold text-ink">
-                        {run.id} ({run.createdAt})
+              {savedRuns.length === 0 ? (
+                <p className="mt-8 text-lg text-ink-muted">
+                  Aún no hay auditorías guardadas. Pulsa “Guardar auditoría local” en el panel negro.
+                </p>
+              ) : (
+                <div className="mt-8 divide-y divide-line-light">
+                  {savedRuns.map((run) => (
+                    <div
+                      key={run.id}
+                      data-testid="audit-row"
+                      className="flex items-center justify-between gap-4 py-4"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-mono-tabular text-base font-semibold text-ink">
+                          {run.id} ({run.createdAt})
+                        </div>
+                        <div className="mt-1 text-base text-ink-muted">
+                          {CITIES[run.city].name}: {FAULT_LABELS[run.faultMode].label}
+                        </div>
                       </div>
-                      <div className="mt-1 text-base text-ink-muted">
-                        {CITIES[run.city].name}: {FAULT_LABELS[run.faultMode].label}
+                      <div
+                        className={`font-mono-tabular shrink-0 text-xl font-bold ${statusClass(run.overallStatus)}`}
+                      >
+                        {run.overallStatus} ({run.reliabilityPct}%)
                       </div>
                     </div>
-                    <div className={`font-mono-tabular text-xl font-bold ${statusClass(run.overallStatus)}`}>
-                      {run.overallStatus} ({run.reliabilityPct}%)
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
             <div className="mt-10 border-t border-line-light pt-8">
               <button
                 type="button"
@@ -414,6 +590,36 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* FOOTER DE EVIDENCIA QA & CI */}
+        <footer className="bg-tile-dark px-8 py-10 text-ink-light sm:px-12">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">
+            <div>
+              <div className="text-lg font-bold text-ink-light">Evidencia de Ingeniería QA y CI</div>
+              <p className="mt-1 text-base text-ink-light-muted">
+                5 pruebas unitarias (Vitest), 3 pruebas E2E (Playwright) y plan de QA manual en GitHub Actions.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-4 text-base font-medium">
+              <a
+                href="https://github.com/jdecore/cabin-qa"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-ink-light px-5 py-2 text-ink-light hover:bg-ink-light hover:text-tile-dark"
+              >
+                Repositorio GitHub
+              </a>
+              <a
+                href="https://github.com/jdecore/cabin-qa/actions"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full bg-brand px-5 py-2 text-gutter hover:bg-brand-hover"
+              >
+                Ver GitHub Actions CI
+              </a>
+            </div>
+          </div>
+        </footer>
       </main>
     </div>
   );
