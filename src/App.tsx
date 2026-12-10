@@ -62,6 +62,8 @@ export default function App() {
   const [copiedAgent, setCopiedAgent] = useState(false);
   const [apiOutageSim, setApiOutageSim] = useState(false);
   const [lastExecutedTc, setLastExecutedTc] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string>('--:--:--');
+  const [isSyncingApi, setIsSyncingApi] = useState(false);
 
   // Interactive Boundary Value Analysis (BVA) Sandbox state
   const [bvaCo2, setBvaCo2] = useState<number>(1501);
@@ -69,12 +71,22 @@ export default function App() {
   const [bvaHumidity, setBvaHumidity] = useState<number>(58);
   const [bvaRecirc, setBvaRecirc] = useState<boolean>(true);
 
+  async function syncAmbientStation(targetCity: CityId) {
+    setIsSyncingApi(true);
+    const res = await fetchAmbientPm25(targetCity);
+    setAmbientPm25(res.pm25);
+    setSource(res.source);
+    setLastSyncedAt(new Date().toLocaleTimeString('es-CO', { hour12: false }));
+    setIsSyncingApi(false);
+  }
+
   useEffect(() => {
     let active = true;
     fetchAmbientPm25(city).then((res) => {
       if (!active) return;
       setAmbientPm25(res.pm25);
       setSource(res.source);
+      setLastSyncedAt(new Date().toLocaleTimeString('es-CO', { hour12: false }));
     });
     return () => {
       active = false;
@@ -325,10 +337,29 @@ export default function App() {
                   (PM2.5 exterior:{' '}
                   <span className="font-mono-tabular font-semibold text-ink">
                     {apiOutageSim ? cityProfile.baselineAmbientPm25 : ambientPm25} µg/m³
-                  </span>
-                  )
+                  </span>{' '}
+                  · Sincronizado: <span className="font-mono-tabular text-ink">{lastSyncedAt}</span>)
                 </p>
-                <div className="mt-3">
+                <p className="mt-1.5 text-base text-ink-muted">
+                  Contraste en vivo:{' '}
+                  <strong className="font-mono-tabular text-ink">
+                    Cabina {bvaPm25} µg/m³ vs. Exterior {apiOutageSim ? cityProfile.baselineAmbientPm25 : ambientPm25}{' '}
+                    µg/m³ (
+                    {(
+                      bvaPm25 / Math.max(apiOutageSim ? cityProfile.baselineAmbientPm25 : ambientPm25, 0.1)
+                    ).toFixed(1)}
+                    ×)
+                  </strong>
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    disabled={isSyncingApi}
+                    onClick={() => syncAmbientStation(city)}
+                    className="rounded-full border border-ink px-4 py-1.5 text-sm font-semibold text-ink hover:bg-ink hover:text-gutter"
+                  >
+                    {isSyncingApi ? 'Consultando...' : 'Consultar estación ahora'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => setApiOutageSim((v) => !v)}
