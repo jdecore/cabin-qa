@@ -100,6 +100,9 @@ export default function App() {
             <a href="#matriz" className="hover:text-white">
               Matriz QA
             </a>
+            <a href="#casos-qa" className="hover:text-white">
+              Casos &amp; Bugs
+            </a>
             <a href="#historial" className="hover:text-white">
               Auditorías
             </a>
@@ -273,6 +276,114 @@ export default function App() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="casos-qa" className="border-t border-white/15 bg-[#050506]">
+          <div className="mx-auto max-w-6xl px-6 py-14">
+            <div className="flex flex-wrap items-baseline justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-tight text-white">
+                  Suite de QA Manual &amp; Reportes de Bugs
+                </h2>
+                <p className="mt-1 text-sm text-zinc-400">
+                  Casos diseñados con partición de equivalencia, valores límite y transición de estados. Haz clic en
+                  “Ejecutar” para cargar el escenario en vivo.
+                </p>
+              </div>
+              <span className="font-mono-tabular text-xs text-zinc-400">
+                Vitest (5 unit) · Playwright (3 E2E) · GitHub Actions CI
+              </span>
+            </div>
+
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-white/20 text-xs text-zinc-400">
+                    <th className="py-2.5 pr-4 font-medium">Caso</th>
+                    <th className="py-2.5 pr-4 font-medium">Técnica QA</th>
+                    <th className="py-2.5 pr-4 font-medium">Escenario</th>
+                    <th className="py-2.5 pr-4 font-medium">Resultado Esperado</th>
+                    <th className="py-2.5 font-medium">Acción</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/10">
+                  {[
+                    {
+                      id: 'TC-01',
+                      tech: 'Partición válida',
+                      cityId: 'bogota' as CityId,
+                      fault: 'none' as FaultMode,
+                      expected: 'Estado PASS · 0/12 fallos · 100% confiabilidad',
+                    },
+                    {
+                      id: 'TC-02',
+                      tech: 'Valor nulo (Bus CAN)',
+                      cityId: 'quito' as CityId,
+                      fault: 'sensor_disconnect' as FaultMode,
+                      expected: 'Regla QA-01 · 2 tramas NULL · Estado FAIL',
+                    },
+                    {
+                      id: 'TC-03',
+                      tech: 'Valores límite',
+                      cityId: 'bogota' as CityId,
+                      fault: 'impossible_spike' as FaultMode,
+                      expected: 'Regla QA-02 · PM2.5 -18.4 / Humedad 142% · FAIL',
+                    },
+                    {
+                      id: 'TC-04',
+                      tech: 'Transición de estado',
+                      cityId: 'bogota' as CityId,
+                      fault: 'hvac_stuck' as FaultMode,
+                      expected: 'Regla QA-03 · CO₂ > 1500 ppm en RECIRC · FAIL',
+                    },
+                  ].map((tc) => (
+                    <tr key={tc.id}>
+                      <td className="font-mono-tabular py-2.5 pr-4 text-white">{tc.id}</td>
+                      <td className="py-2.5 pr-4 text-zinc-300">{tc.tech}</td>
+                      <td className="py-2.5 pr-4 text-zinc-400">{FAULT_LABELS[tc.fault].label}</td>
+                      <td className="font-mono-tabular py-2.5 pr-4 text-xs text-zinc-300">{tc.expected}</td>
+                      <td className="py-2.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCity(tc.cityId);
+                            setFaultMode(tc.fault);
+                          }}
+                          className="border border-white/25 px-3 py-1 text-xs font-medium text-white hover:border-white"
+                        >
+                          Ejecutar
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-10 border-t border-white/15 pt-8">
+              <h3 className="text-base font-semibold text-white">Bug Report Documentado (Ejemplo Estándar)</h3>
+              <div className="mt-3 grid grid-cols-1 gap-4 text-sm text-zinc-400 md:grid-cols-3">
+                <div>
+                  <span className="font-mono-tabular text-xs text-red-400">BUG-CAB-004 · Severidad Alta</span>
+                  <p className="mt-1 text-zinc-200">
+                    Compuerta HVAC permanece en RECIRC cuando CO₂ supera 1500 ppm.
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs text-zinc-500">Pasos para reproducir</span>
+                  <p className="mt-1">
+                    1. Seleccionar Bogotá. 2. Activar “Fallo de respuesta HVAC”. 3. Revisar tramas desde 08:30.
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs text-zinc-500">Esperado vs. Actual</span>
+                  <p className="mt-1">
+                    Esperado: apertura a EXTERIOR. Actual: permanece en RECIRC y motor dispara regla QA-03 (FAIL).
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
