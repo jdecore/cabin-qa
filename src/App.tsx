@@ -88,7 +88,7 @@ export default function App() {
     <div className="min-h-screen bg-gutter text-ink">
       <header className="sticky top-0 z-10 bg-gutter/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-4">
-          <span className="text-lg font-bold tracking-tight text-ink">CabinQA</span>
+          <span className="text-xl font-black tracking-tight text-ink">AireQA</span>
           <nav className="flex items-center gap-7 text-base font-medium text-ink-muted">
             <a href="#simulador" className="hover:text-ink">
               Simulador
@@ -109,7 +109,7 @@ export default function App() {
       <main className="space-y-3 px-3 pb-3">
         {/* HERO FULL-WIDTH PANEL */}
         <section className="bg-tile-light px-6 py-16 text-center sm:py-24">
-          <h1 className="mx-auto max-w-4xl text-5xl font-bold tracking-tight text-ink sm:text-6xl">
+          <h1 className="font-heavy-native mx-auto max-w-4xl text-5xl text-ink sm:text-7xl">
             Sin sensores validados, la cabina miente.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-xl text-ink-muted sm:text-2xl">
@@ -118,14 +118,14 @@ export default function App() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a
               href="#simulador"
-              className="rounded-full bg-apple-blue px-6 py-3 text-base font-medium text-gutter transition-colors hover:bg-apple-blue-hover"
+              className="rounded-full bg-brand px-6 py-3 text-base font-semibold text-gutter transition-colors hover:bg-brand-hover"
             >
               Probar simulador QA
             </a>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="rounded-full border border-apple-blue px-6 py-3 text-base font-medium text-apple-blue transition-colors hover:bg-apple-blue hover:text-gutter"
+              className="rounded-full border-2 border-brand px-6 py-3 text-base font-semibold text-brand transition-colors hover:bg-brand hover:text-gutter"
             >
               Exportar CSV
             </button>
@@ -176,7 +176,7 @@ export default function App() {
                   id="fault-select"
                   value={faultMode}
                   onChange={(e) => setFaultMode(e.target.value as FaultMode)}
-                  className="mt-3 w-full border border-line-light bg-gutter px-4 py-3 text-base font-medium text-ink focus:border-apple-blue focus:outline-none"
+                  className="mt-3 w-full border border-line-light bg-gutter px-4 py-3 text-base font-medium text-ink focus:border-brand focus:outline-none"
                 >
                   {(Object.keys(FAULT_LABELS) as FaultMode[]).map((mode) => (
                     <option key={mode} value={mode}>
@@ -233,7 +233,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleSaveAudit}
-                className="rounded-full bg-apple-blue px-6 py-3 text-base font-medium text-gutter transition-colors hover:bg-apple-blue-hover"
+                className="rounded-full bg-brand px-6 py-3 text-base font-semibold text-gutter transition-colors hover:bg-brand-hover"
               >
                 Guardar auditoría local
               </button>
@@ -345,7 +345,7 @@ export default function App() {
                 <div key={tc.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                   <div>
                     <div className="text-base font-semibold text-ink-light">
-                      <span className="font-mono-tabular mr-2 text-apple-blue">{tc.id}</span>
+                      <span className="font-mono-tabular mr-2 text-brand-bright">{tc.id}</span>
                       {tc.title}
                     </div>
                     <div className="mt-1 text-base text-ink-light-muted">Esperado: {tc.expected}</div>

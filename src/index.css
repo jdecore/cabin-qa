@@ -1,22 +1,24 @@
-/* hallmark: apple-tile-grid */
+/* hallmark: warm-apple-tile-grid */
 @import "tailwindcss";
 
 @theme {
   --color-gutter: #ffffff;
-  --color-tile-light: #f5f5f7;
-  --color-tile-dark: #0a0a0c;
-  --color-ink: #1d1d1f;
-  --color-ink-muted: #424245;
-  --color-ink-light: #f5f5f7;
-  --color-ink-light-muted: #a1a1a6;
-  --color-line-light: #d2d2d7;
-  --color-line-dark: #2c2c2e;
-  --color-apple-blue: #0071e3;
-  --color-apple-blue-hover: #0077ed;
-  --color-pass: #16a34a;
-  --color-warn: #d97706;
+  --color-tile-light: #f4f1ea;
+  --color-tile-dark: #141311;
+  --color-ink: #1a1917;
+  --color-ink-muted: #4a4741;
+  --color-ink-light: #f6f4ee;
+  --color-ink-light-muted: #b5b0a6;
+  --color-line-light: #dcd6ca;
+  --color-line-dark: #2c2a26;
+  --color-brand: #65a30d;
+  --color-brand-hover: #4d7c0f;
+  --color-brand-bright: #a3e635;
+  --color-pass: #15803d;
+  --color-warn: #b45309;
   --color-fail: #dc2626;
-  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Helvetica Neue', 'Arial Black', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Helvetica Neue', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -34,6 +36,13 @@
   button:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+  }
+
+  .font-heavy-native {
+    font-family: var(--font-display);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
   }
 
   .font-mono-tabular {
