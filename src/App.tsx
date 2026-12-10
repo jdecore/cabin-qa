@@ -117,7 +117,7 @@ export default function App() {
   }
 
   function handleExportCsv() {
-    const csv = exportReadingsToCsv(readings);
+    const csv = exportReadingsToCsv([{ ...bvaResult, timestamp: 'AHORA' }, ...readings]);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -401,10 +401,12 @@ export default function App() {
         {/* MATRIZ + GENERADOR DE BUG REPORTS */}
         <section className="bg-tile-light px-8 py-14 sm:px-12">
           <div className="mx-auto max-w-6xl">
-            <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Matriz de validación por trama</h2>
+            <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              Matriz de validación en tiempo real
+            </h2>
             <p className="mt-2 text-lg text-ink-muted">
-              En cualquier trama marcada como FAIL puedes pulsar “Reportar Bug” para generar el ticket en formato
-              Jira/Markdown.
+              La primera fila (<strong className="text-ink">AHORA</strong>) se actualiza en vivo con tus cambios del
+              sandbox; las 12 siguientes muestran el escenario activo. Pulsa “Reportar Bug” en cualquier fallo.
             </p>
             <div className="mt-8 overflow-x-auto">
               <table className="w-full border-collapse text-left text-base">
