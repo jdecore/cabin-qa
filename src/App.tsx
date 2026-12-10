@@ -110,13 +110,12 @@ export default function App() {
       </header>
 
       <main className="space-y-3 px-3 pb-3">
-        {/* ACTO 1: HERO PURO DE UN SOLO PRODUCTO (SIN BOTONES) */}
-        <section className="bg-tile-light px-6 py-20 text-center sm:py-28">
-          <div className="text-xl font-semibold text-ink">AireQA</div>
-          <h1 className="font-heavy-native mx-auto mt-3 max-w-4xl text-5xl text-ink sm:text-7xl">
+        {/* ACTO 1: HERO EN BLOQUE DE COLOR SÓLIDO */}
+        <section className="bg-brand-hero px-6 py-24 text-center sm:py-32">
+          <h1 className="font-heavy-native mx-auto max-w-4xl text-5xl text-ink-light sm:text-7xl">
             Sin sensores validados, la cabina miente.
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-xl text-ink-muted sm:text-2xl">
+          <p className="mx-auto mt-6 max-w-2xl text-xl text-ink-light/90 sm:text-2xl">
             Aseguramiento de calidad para telemetría ambiental vehicular en Bogotá y Quito.
           </p>
         </section>
