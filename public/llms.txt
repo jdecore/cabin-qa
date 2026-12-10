@@ -1,0 +1,14 @@
+# AireQA
+
+> Plataforma frontend-only de QA para telemetría ambiental vehicular (CO2, PM2.5, VOC ISO 12219-1 y respuesta HVAC) contrastada con estaciones ambientales de Bogotá y Quito.
+
+## Capacidades
+- Simulador de fallos QA (`QA-01` señal nula, `QA-02` valores físicos imposibles, `QA-03` fallo HVAC >1500 ppm, `QA-04` deriva PM2.5, `QA-05` VOC elevado).
+- Sandbox interactivo de Valores Límite (BVA) conectado en tiempo real a la gráfica y a la matriz de validación (`AHORA`).
+- Generador de Bug Reports en formato Markdown/Jira con payload JSON.
+- Suite automatizada: Vitest (5 unit tests), Playwright (3 E2E tests) y GitHub Actions CI.
+
+## Enlaces
+- Web en vivo: https://cabin-qa.vercel.app/
+- Repositorio: https://github.com/jdecore/cabin-qa
+- Plan de QA Manual: https://github.com/jdecore/cabin-qa/blob/main/docs/qa/QA_PLAN.md

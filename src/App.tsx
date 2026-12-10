@@ -58,6 +58,8 @@ export default function App() {
   const [savedRuns, setSavedRuns] = useState<SavedAuditRun[]>(() => loadSavedRuns());
   const [selectedBug, setSelectedBug] = useState<TelemetryReading | null>(null);
   const [copiedBug, setCopiedBug] = useState(false);
+  const [viewMode, setViewMode] = useState<'human' | 'agent'>('human');
+  const [copiedAgent, setCopiedAgent] = useState(false);
 
   // Interactive Boundary Value Analysis (BVA) Sandbox state
   const [bvaCo2, setBvaCo2] = useState<number>(1501);
@@ -134,6 +136,88 @@ export default function App() {
     );
     setCopiedBug(true);
     setTimeout(() => setCopiedBug(false), 2000);
+  }
+
+  const agentMarkdown = useMemo(
+    () =>
+      [
+        '---',
+        'title: "AireQA | Validación de Telemetría Ambiental Vehicular"',
+        'url: https://cabin-qa.vercel.app/',
+        'format: agent view (live telemetry & QA state as Markdown)',
+        `city: ${cityProfile.name} (${cityProfile.elevationM} m)`,
+        `ambient_source: ${source} (${ambientPm25} ug/m3)`,
+        `fault_scenario: ${faultMode}`,
+        '---',
+        '',
+        '# AireQA — Sin sensores validados, la cabina miente.',
+        '',
+        `## Estado Global QA: ${summary.overallStatus} (${summary.reliabilityPct}% confiabilidad · ${summary.failed}/${summary.total} fallos)`,
+        '',
+        '## Lectura en Vivo (Sandbox BVA · AHORA)',
+        `- CO2: ${bvaResult.co2Ppm} ppm | PM2.5: ${bvaResult.pm25UgM3} ug/m3 | Humedad: ${bvaResult.humidityPct}% | HVAC: ${bvaResult.hvacRecirculation ? 'RECIRC' : 'EXTERIOR'}`,
+        `- Veredicto: **${bvaResult.status}** (${bvaResult.ruleId}) — ${bvaResult.diagnostic}`,
+        '',
+        '## Reglas QA Activas',
+        '- QA-01: Pérdida de señal CAN/I2C (tramas NULL)',
+        '- QA-02: Valores físicamente imposibles (PM2.5 < 0 o Humedad > 100%)',
+        '- QA-03: Fallo de compuerta HVAC (CO2 > 1500 ppm en RECIRC)',
+        '- QA-04: Deriva progresiva de sensor PM2.5 frente a estación exterior',
+        '- QA-05: Índice VOC elevado (ISO 12219-1)',
+        '',
+        '## Enlaces para Agentes',
+        '- llms.txt: https://cabin-qa.vercel.app/llms.txt',
+        '- GitHub: https://github.com/jdecore/cabin-qa',
+        '- CI: https://github.com/jdecore/cabin-qa/actions',
+      ].join('\n'),
+    [cityProfile, source, ambientPm25, faultMode, summary, bvaResult]
+  );
+
+  if (viewMode === 'agent') {
+    return (
+      <div className="min-h-screen bg-tile-dark px-6 py-12 text-ink-light">
+        <div className="mx-auto max-w-4xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-dark pb-6">
+            <div>
+              <h1 className="text-2xl font-bold text-ink-light">AireQA — Agent View</h1>
+              <p className="mt-1 text-base text-ink-light-muted">
+                Vista estructurada en Markdown en tiempo real para agentes de IA y WebMCP.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(agentMarkdown);
+                setCopiedAgent(true);
+                setTimeout(() => setCopiedAgent(false), 2000);
+              }}
+              className="rounded-full bg-brand px-5 py-2 text-base font-semibold text-gutter hover:bg-brand-hover"
+            >
+              {copiedAgent ? 'Copiado' : 'Copiar Markdown'}
+            </button>
+          </div>
+          <pre className="font-mono-tabular mt-6 overflow-x-auto whitespace-pre-wrap text-sm leading-relaxed text-ink-light-muted">
+            {agentMarkdown}
+          </pre>
+        </div>
+        <div className="fixed right-5 bottom-5 z-50 flex rounded-full border border-line-dark bg-tile-dark p-1 shadow-lg">
+          <button
+            type="button"
+            onClick={() => setViewMode('human')}
+            className="rounded-full px-4 py-1.5 text-sm font-semibold text-ink-light-muted hover:text-ink-light"
+          >
+            HUMAN
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('agent')}
+            className="rounded-full bg-ink-light px-4 py-1.5 text-sm font-semibold text-tile-dark"
+          >
+            AGENT
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -632,6 +716,22 @@ export default function App() {
           </div>
         </footer>
       </main>
+      <div className="fixed right-5 bottom-5 z-50 flex rounded-full border border-line-light bg-gutter p-1 shadow-md">
+        <button
+          type="button"
+          onClick={() => setViewMode('human')}
+          className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-gutter"
+        >
+          HUMAN
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewMode('agent')}
+          className="rounded-full px-4 py-1.5 text-sm font-semibold text-ink-muted hover:text-ink"
+        >
+          AGENT
+        </button>
+      </div>
     </div>
   );
 }
