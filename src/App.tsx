@@ -89,7 +89,7 @@ export default function App() {
       <header className="sticky top-0 z-10 bg-gutter/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <img src="/logo.webp" alt="AireQA" width="28" height="28" className="h-7 w-7" />
+            <img src="/logo.svg" alt="AireQA" width="28" height="28" className="h-7 w-7" />
             <span className="text-xl font-black tracking-tight text-ink">AireQA</span>
           </div>
           <nav className="flex items-center gap-7 text-base font-medium text-ink-muted">
