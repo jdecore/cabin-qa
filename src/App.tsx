@@ -110,28 +110,32 @@ export default function App() {
       </header>
 
       <main className="space-y-3 px-3 pb-3">
-        {/* HERO FULL-WIDTH PANEL */}
-        <section className="bg-tile-light px-6 py-16 text-center sm:py-24">
-          <h1 className="font-heavy-native mx-auto max-w-4xl text-5xl text-ink sm:text-7xl">
+        {/* ACTO 1: HERO PURO DE UN SOLO PRODUCTO (SIN BOTONES) */}
+        <section className="bg-tile-light px-6 py-20 text-center sm:py-28">
+          <div className="text-xl font-semibold text-ink">AireQA</div>
+          <h1 className="font-heavy-native mx-auto mt-3 max-w-4xl text-5xl text-ink sm:text-7xl">
             Sin sensores validados, la cabina miente.
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-xl text-ink-muted sm:text-2xl">
-            Prueba en vivo cómo un motor de QA detecta fallos de CO₂, PM2.5 y HVAC en Bogotá y Quito.
+          <p className="mx-auto mt-6 max-w-2xl text-xl text-ink-muted sm:text-2xl">
+            Aseguramiento de calidad para telemetría ambiental vehicular en Bogotá y Quito.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="#simulador"
-              className="rounded-full bg-brand px-6 py-3 text-base font-semibold text-gutter transition-colors hover:bg-brand-hover"
-            >
-              Probar simulador QA
-            </a>
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              className="rounded-full border-2 border-brand px-6 py-3 text-base font-semibold text-brand transition-colors hover:bg-brand hover:text-gutter"
-            >
-              Exportar CSV
-            </button>
+        </section>
+
+        {/* ACTO 2: EL PROBLEMA Y QUÉ SOLUCIONA (STORYTELLING CENTRADO) */}
+        <section className="bg-gutter px-6 py-20 text-center sm:py-24">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="font-heavy-native text-4xl text-ink sm:text-5xl">
+              Un sensor roto parece un dato normal.
+            </h2>
+            <p className="mt-6 text-xl leading-relaxed text-ink-muted">
+              Los vehículos conectados miden CO₂, PM2.5 y compuestos volátiles cada segundo. Pero cuando un bus CAN
+              pierde señal, un sensor deriva o la compuerta HVAC queda bloqueada,{' '}
+              <strong className="font-semibold text-ink">
+                el software muestra cifras falsas sin alertar al conductor ni a la flota.
+              </strong>{' '}
+              AireQA contrasta cada lectura con estaciones ambientales reales y valida 5 reglas críticas de integridad
+              antes de que el error llegue a producción.
+            </p>
           </div>
         </section>
 
@@ -400,6 +404,15 @@ export default function App() {
                 ))}
               </div>
             )}
+            <div className="mt-10 border-t border-line-light pt-8">
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="rounded-full bg-brand px-6 py-3 text-base font-semibold text-gutter transition-colors hover:bg-brand-hover"
+              >
+                Exportar reporte CSV
+              </button>
+            </div>
           </div>
         </section>
       </main>
